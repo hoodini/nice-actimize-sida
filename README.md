@@ -21,6 +21,98 @@ Unlike competitors who focus on post-transaction analysis, SIDA provides:
 
 ## 🏗️ Architecture & Core Components
 
+### System Architecture Flow
+
+```mermaid
+flowchart TB
+    Client[Client Application<br/>Web/Mobile/API]
+    
+    subgraph API_Layer[API Gateway Layer]
+        Controller[VerificationController<br/>/api/v1/verify]
+        Health[Health Check<br/>/api/v1/verify/health]
+        Swagger[Swagger UI<br/>/swagger-ui.html]
+    end
+    
+    subgraph Service_Layer[Service Layer]
+        DetectionService[SyntheticIdentityDetectionService]
+        
+        subgraph Analysis_Components[Analysis Components]
+            BehavioralAnalysis[Behavioral Analysis<br/>- Mouse Movements<br/>- Typing Patterns<br/>- Session Duration]
+            IdentityAnalysis[Identity Consistency<br/>- Name Validation<br/>- SSN Validation<br/>- Email Patterns]
+            DocumentAnalysis[Document Analysis<br/>- Authenticity Check<br/>- Computer Vision AI]
+        end
+        
+        subgraph Scoring_Engine[Risk Scoring Engine]
+            WeightedScore[Weighted Score Calculator<br/>Behavioral: 40%<br/>Identity: 35%<br/>Document: 25%]
+            ProbabilityCalc[Synthetic Probability<br/>Calculator]
+            DecisionEngine[Decision Engine<br/>APPROVE/REVIEW/DECLINE]
+        end
+    end
+    
+    subgraph Models[Data Models]
+        Request[VerificationRequest<br/>- sessionId<br/>- identityData<br/>- behavioralData<br/>- documentType]
+        Response[VerificationResponse<br/>- verificationId<br/>- syntheticProbability<br/>- riskScore<br/>- decision<br/>- factors<br/>- explainability]
+        Identity[IdentityData<br/>- name, ssn<br/>- dateOfBirth<br/>- address<br/>- email, phone]
+        Behavioral[BehavioralData<br/>- mouseMovements<br/>- typingPatterns<br/>- deviceFingerprint<br/>- sessionDuration]
+    end
+    
+    subgraph Config[Configuration Layer]
+        OpenAPI[OpenAPI Config<br/>Swagger Documentation]
+        AppConfig[Application Config<br/>application.yml<br/>- Server Port: 8080<br/>- Actuator Endpoints]
+    end
+    
+    subgraph Output[Response Components]
+        RiskFactors[Risk Factors<br/>- Behavioral Score<br/>- Identity Score<br/>- Document Score]
+        Actions[Recommended Actions<br/>- Proceed/Review/Reject<br/>- Enhanced Due Diligence<br/>- SAR Filing]
+        Explain[Explainability Data<br/>- Component Scores<br/>- Risk Level<br/>- Detection Method]
+    end
+    
+    Client -->|POST /identity| Controller
+    Client -->|GET /health| Health
+    Client -.->|View API Docs| Swagger
+    
+    Controller -->|Validate Request| Request
+    Request --> DetectionService
+    
+    DetectionService --> BehavioralAnalysis
+    DetectionService --> IdentityAnalysis
+    DetectionService --> DocumentAnalysis
+    
+    BehavioralAnalysis -->|Score| WeightedScore
+    IdentityAnalysis -->|Score| WeightedScore
+    DocumentAnalysis -->|Score| WeightedScore
+    
+    WeightedScore -->|Overall Risk Score| ProbabilityCalc
+    ProbabilityCalc --> DecisionEngine
+    
+    DecisionEngine --> RiskFactors
+    DecisionEngine --> Actions
+    DecisionEngine --> Explain
+    
+    RiskFactors --> Response
+    Actions --> Response
+    Explain --> Response
+    
+    Response -->|JSON Response| Controller
+    Controller -->|HTTP 200| Client
+    
+    Identity -.->|Used by| Request
+    Behavioral -.->|Used by| Request
+    
+    OpenAPI -.->|Configures| Swagger
+    AppConfig -.->|Configures| API_Layer
+    
+    style Client fill:#e1f5ff
+    style Controller fill:#bbdefb
+    style DetectionService fill:#90caf9
+    style WeightedScore fill:#64b5f6
+    style DecisionEngine fill:#42a5f5
+    style Response fill:#2196f3
+    style RiskFactors fill:#ffd54f
+    style Actions fill:#ffb74d
+    style Explain fill:#ff9800
+```
+
 ### 1. Real-Time Behavioral Biometrics Engine
 ```
 - Mouse movement patterns and typing cadence analysis
